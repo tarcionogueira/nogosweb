@@ -1,0 +1,108 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:d:/XAMP/Antigravity/db.sqlite"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  username  String   @unique
+  password  String
+  role      String   @default("user") // "Administrador" or "user"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  tasksCreated      Task[]    @relation("TaskCreator")
+  tasksAssigned     Task[]    @relation("TaskAssignee")
+  completionHistory TaskHistory[]
+
+  @@map("usuarios")
+}
+
+model Client {
+  id              Int      @id @default(autoincrement())
+  nome_cliente    String
+  cnpj_cliente    String?  @unique
+  email_cliente   String?
+  telefone_cliente String?
+  celular_cliente String?
+  
+  // Endereço
+  endereco        String?
+  numero          String?
+  bairro          String?
+  cidade          String?
+  estado          String?
+  cep             String?
+  
+  serviceOrders   ServiceOrder[]
+  tasks           Task[]
+  
+  @@map("clientes")
+}
+
+model ServiceOrder {
+  id                  Int      @id @default(autoincrement())
+  cliente_id          Int
+  cliente             Client   @relation(fields: [cliente_id], references: [id])
+  
+  produto_equipamento String?
+  marca_equipamento   String?
+  modelo_equipamento  String?
+  numero_serie        String?
+  tipo_equipamento    String?
+  
+  descricao_problema  String
+  status              String   @default("Aberto") // Aberto, Fechado, Em Andamento
+  tipo                String   @default("Ordem de Serviço") // Chamado, Ordem de Serviço
+  forma_de_pagamento  String?
+  
+  data_criacao        DateTime @default(now())
+  data_fechamento     DateTime?
+  
+  @@map("ordens_servico")
+}
+
+model Task {
+  id              Int      @id @default(autoincrement())
+  cliente_id      Int
+  cliente         Client   @relation(fields: [cliente_id], references: [id])
+  
+  descricao       String
+  setor           String?
+  prioridade      String?  // Baixa, Média, Alta
+  
+  atribuido_a     Int
+  responsavel     User     @relation("TaskAssignee", fields: [atribuido_a], references: [id])
+  
+  usuario_criador Int
+  criador         User     @relation("TaskCreator", fields: [usuario_criador], references: [id])
+  
+  status          String   @default("Aberta")
+  data_criacao    DateTime @default(now())
+  data_conclusao  DateTime?
+  
+  history         TaskHistory[]
+
+  @@map("tarefas")
+}
+
+model TaskHistory {
+  id        Int      @id @default(autoincrement())
+  task_id   Int
+  task      Task     @relation(fields: [task_id], references: [id])
+  user_id   Int
+  user      User     @relation(fields: [user_id], references: [id])
+  action    String
+  timestamp DateTime @default(now())
+  
+  @@map("historico_tarefas")
+}

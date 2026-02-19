@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: nogos-pma
+    restart: always
+    environment:
+      PMA_HOST: nogos-db
+      PMA_ARBITRARY: 1
+      PMA_ABSOLUTE_URI: https://pma.nogos.com.br
+      UPLOAD_LIMIT: 300M
+      MEMORY_LIMIT: 512M
+      MAX_EXECUTION_TIME: 600
+      PMA_SESSION_TIMEOUT: 86400
+    ports:
+      - "8082:80"
+    networks:
+      - nogos-network
+
+networks:
+  nogos-network:
+    external: true

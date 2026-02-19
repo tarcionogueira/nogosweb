@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: mariadb:latest
+    container_name: nogos-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_change_me
+      MYSQL_DATABASE: baianate_dbsql
+      MYSQL_USER: baianate_dbsql
+      MYSQL_PASSWORD: C9)p69)S4U
+    volumes:
+      - nogos-db-data:/var/lib/mysql
+      - ./backup/baianate_dbsql.sql:/docker-entrypoint-initdb.d/backup.sql:ro
+    ports:
+      - "3306:3306"
+    networks:
+      - nogos-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nogos-app
+    restart: always
+    environment:
+      DATABASE_URL: "mysql://baianate_dbsql:C9)p69)S4U@db:3306/baianate_dbsql"
+      NEXTAUTH_SECRET: "3m0VvY8N9z2X7q1W4L5k6J8h9G0fA1sB2c3D4e5F6g7"
+      NEXTAUTH_URL: "https://sistema.nogos.com.br"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    networks:
+      - nogos-network
+
+networks:
+  nogos-network:
+    external: true
+
+volumes:
+  nogos-db-data:
